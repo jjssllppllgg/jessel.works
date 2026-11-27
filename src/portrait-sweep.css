@@ -1,0 +1,31 @@
+.portrait-sweep{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  --scan-mask:-3%;
+  --scan-beam-y:3.6%;
+  --scan-beam-opacity:0;
+  --scan-pulse-opacity:0;
+}
+.portrait-cyber-sweep{
+  mask-image:linear-gradient(to bottom,#000 calc(var(--scan-mask) - 2.15%),transparent calc(var(--scan-mask) + 2.15%));
+}
+.portrait-sweep-beam{
+  position:absolute;
+  left:5%;
+  right:5%;
+  top:var(--scan-beam-y);
+  height:2px;
+  translate:0 -50%;
+  opacity:var(--scan-beam-opacity);
+  background:linear-gradient(90deg,transparent,#ff6728 15%,#ffd3a0 50%,#ff6728 85%,transparent);
+  box-shadow:0 0 8px 2px #ff621cb0,0 0 23px 2px #ff3d106b;
+  mask-image:linear-gradient(90deg,transparent,#000 20% 80%,transparent);
+}
+.portrait-activation-pulse{
+  position:absolute;
+  inset:0;
+  opacity:var(--scan-pulse-opacity);
+  background:radial-gradient(ellipse at 50% 56%,#ff994f 8%,#e8482015 58%,transparent 72%);
+  mix-blend-mode:screen;
+}

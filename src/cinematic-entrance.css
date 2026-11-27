@@ -1,0 +1,139 @@
+html:has(body.intro-active){scrollbar-gutter:stable}
+body.intro-active .hero .portrait-layer{opacity:0}
+.intro{
+  position:fixed;inset:0;z-index:30;overflow:hidden;
+  --intro-duration:12s;
+}
+.intro-scene{
+  position:absolute;inset:0;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 47%,#28100d,#0b0607 64%,#070606);
+  animation:intro-scene var(--intro-duration) linear both;
+}
+@keyframes intro-scene{0%,83.333%{opacity:1}98%,100%{opacity:0}}
+.intro-grid{
+  position:absolute;inset:-12%;
+  background:linear-gradient(#dc71371f 1px,transparent 1px),linear-gradient(90deg,#dc71371f 1px,transparent 1px);
+  background-size:55px 55px;
+  mask-image:radial-gradient(ellipse,#000 14%,transparent 72%);
+  animation:intro-grid var(--intro-duration) linear both;
+}
+@keyframes intro-grid{
+  0%{opacity:0;transform:scale(1.17) translateY(2%)}
+  16.666%,40%{opacity:.84}
+  90%,100%{opacity:.17;transform:scale(.98) translateY(-1%)}
+}
+.intro-diagnostics{
+  position:absolute;top:clamp(1rem,4vw,2.8rem);left:clamp(1rem,4vw,2.8rem);
+  display:grid;gap:.65rem;color:#ffb084;
+  font:500 clamp(.61rem,1.35vw,.78rem) var(--mono);letter-spacing:.1em;
+}
+.intro-log{display:grid;gap:.25rem;color:#efa27e;letter-spacing:.045em}
+.intro-log span{animation:intro-code .45s ease-out both}
+.intro-log span:nth-child(2){animation-delay:.16s}
+.intro-log span:nth-child(3){animation-delay:.32s}
+@keyframes intro-code{from{clip-path:inset(0 100% 0 0);opacity:.24}to{clip-path:inset(0);opacity:1}}
+.intro-system-message{
+  position:absolute;inset:39% 1rem auto;text-align:center;color:#ffa775;
+  font:600 clamp(.6rem,1.35vw,.8rem) var(--mono);letter-spacing:.3em;
+  animation:intro-code .42s ease both;
+}
+.intro-system-message[data-over-portrait=true]{top:10.5%}
+
+.intro-scan{
+  position:absolute;inset:0;width:100%;height:1px;
+  background:linear-gradient(90deg,transparent 8%,#ff9c637f 50%,transparent 92%);
+  box-shadow:0 0 18px 1px #ff542947;
+  animation:intro-scan 1.74s cubic-bezier(.22,.56,.38,1) 2s both;
+}
+@keyframes intro-scan{
+  0%{opacity:0;transform:translateY(15vh)}
+  21%,66%{opacity:.7}
+  100%{opacity:0;transform:translateY(80vh)}
+}
+.intro-ambient,.intro-convergence{position:absolute;inset:0;pointer-events:none}
+.intro-ambient i{
+  position:absolute;width:2px;height:2px;border-radius:50%;background:#ff9c61;
+  box-shadow:0 0 8px 1px #f84e2f7a;
+  animation:intro-drift 1.65s ease calc(2s + var(--float-delay)) both;
+}
+@keyframes intro-drift{
+  0%{opacity:0;transform:translate(0,10px)}
+  32%,68%{opacity:.68}
+  100%{opacity:0;transform:translate(12px,-17px)}
+}
+.intro-convergence i{
+  position:absolute;left:var(--origin-x);top:var(--origin-y);
+  animation:intro-converge var(--travel) cubic-bezier(.28,.49,.45,1) var(--energy-delay) both;
+}
+.intro-energy-streak{
+  width:var(--streak-length);height:1px;
+  background:linear-gradient(90deg,transparent,#e8382580 30%,#ff955c 88%,#ffe0b5);
+  box-shadow:0 0 8px #ff5c3944;transform-origin:left;
+}
+.intro-energy-point{
+  width:2px;height:2px;border-radius:50%;background:#ffc17d;box-shadow:0 0 8px 2px #fc533866;
+}
+@keyframes intro-converge{
+  0%{opacity:0;transform:translate3d(0,0,0) rotate(var(--beam-angle)) scaleX(.6)}
+  22%,66%{opacity:.76}
+  100%{opacity:0;transform:translate3d(calc(50vw - var(--origin-x)),calc(50vh - var(--origin-y)),0) rotate(var(--beam-angle)) scaleX(.22)}
+}
+.intro-pulse{
+  position:absolute;inset:0;opacity:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0 4px,#ffad6719 4px 5px),radial-gradient(ellipse,#ff702940 0%,#c9311a30 18%,transparent 58%);
+  mask-image:radial-gradient(ellipse,black 9%,transparent 64%);
+  animation:intro-pulse .9s ease 5.38s both;
+}
+@keyframes intro-pulse{
+  from{opacity:0;transform:scale(.87) skewX(-3deg)}
+  41%{opacity:.77;transform:scale(1) skewX(1deg)}
+  to{opacity:0;transform:scale(1.13)}
+}
+.intro-portrait{
+  position:fixed;z-index:31;pointer-events:none;opacity:0;
+  mix-blend-mode:screen;overflow:hidden;
+  mask-image:linear-gradient(black 86%,transparent 100%);
+  animation:intro-portrait-in var(--intro-duration,12s) linear both;
+}
+.intro-portrait img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center 40%;
+}
+.intro-cyber{animation:intro-match-hero 1.6s ease-in-out 10.1s both}
+@keyframes intro-portrait-in{0%,50%{opacity:0}59%,100%{opacity:1}}
+@keyframes intro-match-hero{from{opacity:1}to{opacity:0}}
+.intro-text{
+  position:absolute;left:0;right:0;bottom:max(13%,7rem);display:grid;justify-items:center;text-align:center;gap:.32rem;
+  padding:0 1rem;color:#fff;
+  animation:intro-type var(--intro-duration) cubic-bezier(.22,.65,.25,1) both;
+}
+.intro-text span,.intro-text small{font:500 clamp(.65rem,1.45vw,.83rem) var(--mono);letter-spacing:.24em;color:#ffa764}
+.intro-text strong{font:800 clamp(2.7rem,9vw,8.4rem)/.82 var(--display);text-shadow:0 0 35px #000}
+.intro-text .intro-status{margin-top:.25rem;color:#ffc095;animation:intro-granted var(--intro-duration) ease both}
+@keyframes intro-type{
+  0%,66.666%{opacity:0;transform:translateY(18px);clip-path:inset(0 0 70%)}
+  74%,81%{opacity:1;transform:none;clip-path:inset(0)}
+  93%,100%{opacity:0;transform:translateY(-10px);clip-path:inset(0)}
+}
+@keyframes intro-granted{0%,73%{opacity:0}78%,100%{opacity:1}}
+.intro-console{
+  position:absolute;inset:auto clamp(1rem,4vw,2.8rem) clamp(.75rem,2.2vw,1.8rem);
+  display:grid;gap:.65rem;
+}
+.intro-progress-label{
+  display:flex;justify-content:space-between;gap:.75rem;color:#ffae82;
+  font:500 clamp(.62rem,1.2vw,.76rem) var(--mono);letter-spacing:.09em;
+}
+.intro-progress-label span:last-child{font-variant-numeric:tabular-nums}
+.intro-progress{height:2px;background:#ff76283d}
+.intro-progress i{
+  display:block;width:100%;height:100%;background:#ff7628;box-shadow:0 0 7px #ff712880;
+  transform-origin:left;animation:intro-progress var(--intro-duration) linear both;
+}
+@keyframes intro-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.intro-controls{display:flex;justify-content:space-between;gap:.5rem}
+@media(max-width:720px){
+  .intro-system-message[data-over-portrait=true]{top:15%}
+  .intro-text{bottom:max(17%,6.7rem)}
+  .intro-controls .outline{padding-inline:.72rem}
+}

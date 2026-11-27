@@ -1,0 +1,46 @@
+.adaptive-cursor-layer { display:none; }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  html.adaptive-pointer,
+  html.adaptive-pointer :is(body,a,button,summary,[role=button],[data-cursor],label) { cursor:none!important; }
+  html.adaptive-pointer :is(input,textarea,select,video,iframe,[contenteditable=true],dialog[open] *) { cursor:auto!important; }
+  .adaptive-cursor-layer { display:block;position:fixed;inset:0;z-index:25;pointer-events:none; }
+  .cursor-liquid { position:absolute;inset:0;width:100%;height:100%; }
+  .adaptive-ring,.cursor-dot { position:absolute;top:0;left:0;opacity:0; }
+  .adaptive-ring[data-visible],.cursor-dot[data-visible] { opacity:1; }
+  .adaptive-shape,.adaptive-shape>i,.cursor-brackets,.cursor-dot::after { position:absolute;top:0;left:0; }
+  .adaptive-shape>i,.cursor-brackets,.cursor-dot::after { translate:-50% -50%; }
+  .neon-ring {
+    width:23px;height:23px;border-radius:50%;border:1px solid #ff914bd4;
+    box-shadow:0 0 11px #ff5a0a75,inset 0 0 6px #ff5a0a35;
+    opacity:0;scale:.7;transition:opacity .18s ease,scale .22s ease;
+  }
+  [data-mode=energy] .neon-ring { opacity:1;scale:1;animation:cursor-breathe 2.7s ease-in-out infinite alternate; }
+  @keyframes cursor-breathe { to{box-shadow:0 0 16px #ff5a0a91,inset 0 0 7px #ff5a0a40} }
+  .cursor-dot::after { content:"";width:3px;height:3px;border-radius:50%;background:#ffd69d;box-shadow:0 0 6px #fa591d; }
+  .cursor-dot[data-mode=target]::after { width:2px;height:2px;background:#ffd1a1;box-shadow:none; }
+  .target-ring,.target-ticks { opacity:0;scale:.76;transition:opacity .2s ease,scale .23s ease; }
+  .target-ring { width:32px;height:32px;border:1px dashed #ffc08d8a;border-radius:50%; }
+  .target-ticks {
+    width:40px;height:40px;
+    background:linear-gradient(#ffa175,#ffa175) center top/1px 5px no-repeat,
+      linear-gradient(#ffa175,#ffa175) center bottom/1px 5px no-repeat,
+      linear-gradient(#ffa175,#ffa175) left center/5px 1px no-repeat,
+      linear-gradient(#ffa175,#ffa175) right center/5px 1px no-repeat;
+  }
+  [data-mode=target] :is(.target-ring,.target-ticks) { opacity:.82;scale:1; }
+  [data-mode=target] .target-ring { animation:target-orbit 16s linear infinite; }
+  @keyframes target-orbit { to{rotate:360deg} }
+  .cursor-brackets {
+    width:var(--bracket-width,30px);height:var(--bracket-height,26px);
+    opacity:0;scale:.72;transition:opacity .19s ease,scale .23s ease,width .2s ease,height .2s ease;
+  }
+  [data-mode=brackets] .cursor-brackets { opacity:1;scale:1; }
+  .cursor-brackets i {
+    position:absolute;width:8px;height:8px;border:0 solid #ff9b5c;
+    filter:drop-shadow(0 0 3px #ff6a2d73);
+  }
+  .cursor-brackets i:nth-child(1) { top:0;left:0;border-width:1px 0 0 1px; }
+  .cursor-brackets i:nth-child(2) { top:0;right:0;border-width:1px 1px 0 0; }
+  .cursor-brackets i:nth-child(3) { bottom:0;left:0;border-width:0 0 1px 1px; }
+  .cursor-brackets i:nth-child(4) { bottom:0;right:0;border-width:0 1px 1px 0; }
+}

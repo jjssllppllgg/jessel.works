@@ -1,0 +1,117 @@
+.contact-socials {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-start;
+  gap:20px;
+  margin:28px 0 0;
+  padding:0;
+  list-style:none;
+}
+.contact-socials li { position:relative; }
+.contact-social {
+  --corner-inset:4px;
+  --corner-color:#ff652b;
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:clamp(48px,8vw,54px);
+  aspect-ratio:1;
+  background:transparent;
+  color:#f5f2ed;
+  transition:transform .3s ease,color .32s ease;
+  isolation:isolate;
+}
+.contact-social-glyph {
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:clamp(30px,5vw,32px);
+  aspect-ratio:1;
+  overflow:hidden;
+  transition:filter .3s ease;
+}
+.contact-social-glyph svg { display:block;width:100%;height:auto; }
+.contact-social-glyph::after {
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  height:2px;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent,#ffc69a,transparent);
+  box-shadow:0 0 9px #ff5a0a;
+  opacity:0;
+  transform:translateY(-3px);
+  transition:transform .48s ease,opacity .3s ease;
+}
+.contact-social-corners { position:absolute;inset:0;pointer-events:none; }
+.contact-social-corners i {
+  position:absolute;
+  width:11px;
+  height:11px;
+  border-color:var(--corner-color);
+  border-style:solid;
+  border-width:0;
+  transform:translate(var(--corner-x),var(--corner-y));
+  transition:transform .3s ease,border-color .3s ease;
+}
+.contact-social-corners i:nth-child(1) {
+  top:var(--corner-inset);left:var(--corner-inset);border-width:1px 0 0 1px;
+  --corner-x:-3px;--corner-y:-3px;--corner-delay:0ms;
+}
+.contact-social-corners i:nth-child(2) {
+  top:var(--corner-inset);right:var(--corner-inset);border-width:1px 1px 0 0;
+  --corner-x:3px;--corner-y:-3px;--corner-delay:24ms;
+}
+.contact-social-corners i:nth-child(3) {
+  bottom:var(--corner-inset);left:var(--corner-inset);border-width:0 0 1px 1px;
+  --corner-x:-3px;--corner-y:3px;--corner-delay:48ms;
+}
+.contact-social-corners i:nth-child(4) {
+  bottom:var(--corner-inset);right:var(--corner-inset);border-width:0 1px 1px 0;
+  --corner-x:3px;--corner-y:3px;--corner-delay:72ms;
+}
+.contact-social:not(:hover,:focus-visible) .contact-social-corners i { transform:translate(0,0); }
+.contact-social:is(:hover,:focus-visible) { color:#ff7940;transform:translateY(-3px) scale(1.045); }
+.contact-social:is(:hover,:focus-visible) .contact-social-glyph { filter:drop-shadow(0 0 6px #ff650e87); }
+.contact-social:is(:hover,:focus-visible) .contact-social-glyph::after {
+  opacity:.65;
+  transform:translateY(32px);
+}
+.contact-social:focus-visible {
+  --corner-color:#ffbd94;
+  outline:2px dotted transparent;
+}
+.contact-social-tip {
+  position:absolute;
+  top:-.24rem;
+  left:50%;
+  z-index:2;
+  padding:.3rem .44rem;
+  border:1px solid #e7654357;
+  color:#ffe4d7;
+  background:#160c0c;
+  white-space:nowrap;
+  font:500 .72rem var(--mono);
+  opacity:0;
+  pointer-events:none;
+  transform:translate(-50%,-87%);
+  transition:opacity .23s ease,transform .23s ease;
+}
+.contact-social:is(:hover,:focus-visible) .contact-social-tip { opacity:1;transform:translate(-50%,-100%); }
+@media(prefers-reduced-motion:no-preference){
+  .contact-socials[data-entrance=waiting] li:not(:focus-within) { opacity:0;transform:translateY(7px); }
+  .contact-socials[data-entrance=active] li:not(:focus-within) {
+    animation:contact-social-enter .43s ease both;
+    animation-delay:var(--contact-social-delay);
+  }
+  .contact-socials[data-entrance=active] li:not(:focus-within) .contact-social-corners i {
+    animation:contact-corner-assemble .42s ease backwards;
+    animation-delay:calc(var(--contact-social-delay) + 55ms + var(--corner-delay));
+  }
+}
+@keyframes contact-social-enter { from{opacity:0;transform:translateY(7px)} to{opacity:1;transform:none} }
+@keyframes contact-corner-assemble { from{opacity:0;transform:translate(calc(var(--corner-x) * 2.5),calc(var(--corner-y) * 2.5))} }
+@media(prefers-reduced-motion:reduce){
+  .contact-social:is(:hover,:focus-visible) { transform:none; }
+  .contact-social-glyph::after { display:none; }
+}

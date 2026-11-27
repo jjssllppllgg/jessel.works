@@ -1,0 +1,92 @@
+/* These stages sit outside the exhibition and never pin its content. */
+.cinematic-passage {
+  --passage-ink: #100a09;
+  --passage-border: #ef986d;
+  position: relative;
+  isolation: isolate;
+  background: var(--passage-ink);
+}
+.passage-entry { background: linear-gradient(#0b0b0d, #1b0b08 48%, #160d0b); }
+.passage-exit { background: linear-gradient(#0b0b0d, #1a1212 44%, #0b0b0d); }
+.passage-stage {
+  position: relative;
+  height: clamp(190px, 61svh, 780px);
+  overflow: clip;
+  perspective: 920px;
+  perspective-origin: 50% 48%;
+  pointer-events: none;
+}
+.passage-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--passage-ink), transparent 24% 68%, var(--passage-ink)),
+    radial-gradient(ellipse at center, transparent 37%, #0b0808b8 90%);
+}
+.passage-entry .passage-stage::after { --passage-ink: #140c0b; }
+.passage-exit .passage-stage::after { --passage-ink: #0b0b0d; }
+.passage-camera {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.passage-image {
+  position: absolute;
+  inset: 3% 5%;
+  background:
+    linear-gradient(90deg, #2f100b9c, #140c0b0a 66%, #210b0b7d),
+    url('/assets/universe.webp') center 47% / cover no-repeat;
+  box-shadow: 0 0 92px #c5471b42;
+  opacity: .72;
+}
+.passage-exit .passage-image {
+  background:
+    linear-gradient(115deg, #1b0f10bb, #39211a45 60%, #150c0e9e),
+    repeating-linear-gradient(90deg, #c47c553a 0 1px, transparent 1px 36px),
+    repeating-linear-gradient(0deg, #c47c553a 0 1px, #1f1416 1px 36px);
+}
+.passage-frame {
+  position: absolute;
+  inset: 12% 14%;
+  border: 1px solid color-mix(in srgb, var(--passage-border) 66%, transparent);
+  border-radius: 8px;
+  box-shadow: inset 0 0 45px #ff511411, 0 0 24px #ff673018;
+}
+.passage-frame:nth-child(3) { inset: 19% 21%; }
+.passage-frame:nth-child(4) { inset: 26% 28%; }
+.passage-panel {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  width: 33%;
+  background:
+    linear-gradient(90deg, #120b0c, #39201b 90%, #e68f6a),
+    repeating-linear-gradient(0deg, #b3754c2b 0 1px, transparent 1px 7px);
+  background-blend-mode: screen;
+  clip-path: polygon(0 0, 78% 0, 100% 50%, 78% 100%, 0 100%);
+  opacity: .76;
+}
+.passage-panel:nth-last-child(2) { left: 0; }
+.passage-panel:last-child { right: 0; transform: scaleX(-1); }
+.passage-light {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ff864f, #ffe0ca, #ff864f, transparent);
+  box-shadow: 0 0 26px 2px #ff57295e;
+}
+@media (min-width: 860px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+  .cinematic-passage { min-height: 105svh; }
+  .passage-stage { position: sticky; top: 76px; }
+}
+@media (max-width: 859px) {
+  .passage-stage { height: clamp(175px, 43svh, 410px); perspective: 680px; }
+  .passage-image { inset-inline: 0; }
+  .passage-panel { width: 27%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .passage-stage { height: clamp(90px, 18svh, 175px); }
+  .passage-panel, .passage-light { display: none; }
+}
