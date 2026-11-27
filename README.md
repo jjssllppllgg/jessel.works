@@ -31,6 +31,10 @@ npm run preview
 
 The build type-checks the source and writes the static site to `dist/`. Serve the contents of that folder over HTTP, either at the root of a static site or under a subfolder. The relative base keeps assets and demos portable.
 
+## Publish with GitHub Pages
+
+The GitHub Actions workflow in `.github/workflows/deploy-pages.yml` builds the site and publishes `dist/` whenever changes are pushed to `main`. In the repository settings, open **Pages** and set the deployment source to **GitHub Actions**. The deployed site serves the contents of `dist/` at its root, so the site URL should not include `/dist/`.
+
 ## Where to make changes
 
 | File or folder | What to edit |
