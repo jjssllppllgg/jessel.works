@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b0b0d"><meta name="description" content="The creative portfolio of Jessel Plaga, spanning graphic design, motion, and development."><title>Jessel Plaga — Beyond Human</title></head>
+<body>
+<div id="root"></div>
+<p id="local-preview-help" hidden>Open this folder in Visual Studio Code and press Ctrl+Shift+B to start Jessel Plaga. You can also right-click this file in VS Code and choose Open with Live Server.</p>
+<script type="module" src="/src/main.tsx"></script>
+<script>
+  const sourceEntry = document.querySelector('script[type="module"][src="/src/main.tsx"]');
+  const viteClient = document.querySelector('script[type="module"][src="/@vite/client"]');
+  if (location.protocol === 'file:') {
+    document.getElementById('local-preview-help').hidden = false;
+  } else if (sourceEntry && !viteClient) {
+    location.replace(new URL('./dist/' + location.search + location.hash, location.href));
+  }
+</script>
+</body>
+</html>
