@@ -263,13 +263,15 @@ function CaseStudy({selection,onClose}:{selection:Selection;onClose:()=>void}){
 
 function DesignCarousel({onSelect}:{onSelect:(selection:Selection)=>void}){
   const rail=useRef<HTMLDivElement>(null);
-  const drag=useRef<{x:number;y:number}|null>(null);
+  const drag=useRef<{x:number;y:number;lastX:number;lastT:number;velocity:number}|null>(null);
   const suppress=useRef(false);
   const lastWheel=useRef(0);
   const [active,setActive]=useState(Math.min(5,projects.design.length-1));
+  const [offset,setOffset]=useState(0);
+  const [dragging,setDragging]=useState(false);
   const reduce=useReducedMotion();
   const count=projects.design.length;
-  const seek=(index:number)=>setActive(Math.max(0,Math.min(count-1,index)));
+  const seek=(index:number)=>{setOffset(0);setActive(Math.max(0,Math.min(count-1,index)))};
   useEffect(()=>{
     const el=rail.current!;
     const wheel=(event:WheelEvent)=>{
@@ -284,19 +286,19 @@ function DesignCarousel({onSelect}:{onSelect:(selection:Selection)=>void}){
     return ()=>el.removeEventListener('wheel',wheel);
   },[active,count]);
   return <div className="design-cinema" style={{margin:'1.5rem 0',position:'relative'}}>
-    <div ref={rail} tabIndex={0} aria-label="Graphic design exhibition. Scroll or drag to browse." style={{position:'relative',height:'auto',aspectRatio:'4.60 / 1',minHeight:'120px',background:'radial-gradient(ellipse at 46% 76%, #59200e 0%, #1b0d0a 48%, #100909 85%)',overflow:'hidden',isolation:'isolate',cursor:'grab',touchAction:'pan-y'}}
+    <div ref={rail} tabIndex={0} aria-label="Graphic design exhibition. Scroll or drag to browse." style={{position:'relative',height:'auto',aspectRatio:'3.65 / 1',minHeight:'120px',background:'radial-gradient(ellipse at 46% 76%, #59200e 0%, #1b0d0a 48%, #100909 85%)',overflow:'hidden',isolation:'isolate',cursor:dragging?'grabbing':'grab',touchAction:'pan-y'}}
       onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(active+(e.key==='ArrowLeft'?-1:1))}}}
-      onPointerDown={e=>{if(e.button!==0)return;suppress.current=false;drag.current={x:e.clientX,y:e.clientY}}}
-      onPointerMove={e=>{const d=drag.current;if(d&&Math.abs(e.clientX-d.x)>12&&Math.abs(e.clientX-d.x)>Math.abs(e.clientY-d.y)){suppress.current=true;e.currentTarget.setPointerCapture(e.pointerId)}}}
-      onPointerUp={e=>{const d=drag.current;drag.current=null;if(d&&Math.abs(e.clientX-d.x)>35&&Math.abs(e.clientX-d.x)>Math.abs(e.clientY-d.y)){suppress.current=true;seek(active+(e.clientX<d.x?1:-1))}if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)}}
-      onPointerCancel={()=>{drag.current=null;suppress.current=false}}
+      onPointerDown={e=>{if(e.button!==0)return;suppress.current=false;drag.current={x:e.clientX,y:e.clientY,lastX:e.clientX,lastT:performance.now(),velocity:0}}}
+      onPointerMove={e=>{const d=drag.current;if(!d)return;const dx=e.clientX-d.x;if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(e.clientY-d.y)){suppress.current=true;setDragging(true);if(!e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.setPointerCapture(e.pointerId);const now=performance.now();d.velocity=(e.clientX-d.lastX)/Math.max(8,now-d.lastT);d.lastX=e.clientX;d.lastT=now;setOffset(Math.max(-1,Math.min(1,-dx/(e.currentTarget.clientWidth*.22))))}}}
+      onPointerUp={e=>{const d=drag.current;drag.current=null;setDragging(false);if(d&&suppress.current){const dx=e.clientX-d.x;const velocity=performance.now()-d.lastT<100?d.velocity:0;const projected=dx+velocity*110;seek(active+(Math.abs(projected)>e.currentTarget.clientWidth*.045?(projected<0?1:-1):0))}else setOffset(0);if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)}}
+      onPointerCancel={()=>{drag.current=null;suppress.current=false;setDragging(false);setOffset(0)}}
       onClickCapture={e=>{if(suppress.current){e.preventDefault();e.stopPropagation();suppress.current=false}}}>
-      <div aria-hidden="true" style={{position:'absolute',left:'3.5%',right:'8.5%',bottom:'7%',height:'34%',border:'2px solid #ffb06a',borderRadius:'50%',boxShadow:'0 0 6px #fff0bb,0 0 14px #ff5900,0 0 30px #ff5900aa,inset 0 0 12px #ff590077',background:'radial-gradient(ellipse,#ff59001a,transparent 72%)',zIndex:1,pointerEvents:'none'}}/>
-      {projects.design.map((study,i)=>{let d=i-active;if(d>count/2)d-=count;if(d< -count/2)d+=count;const n=Math.abs(d);return <button key={study.id} className="exhibit-trigger" data-cursor="VIEW ARTWORK" tabIndex={n===0?0:-1} aria-hidden={n>2} style={{position:'absolute',left:(43.5+(d===0?0:d<0?-(n===1?19:31):(n===1?23:39)))+'%',bottom:(n===0?20: n===1?30:37)+'%',width:'31%',minWidth:0,margin:0,padding:0,userSelect:'none',opacity:n>2?0:n===0?1:n===1?.90:.62,pointerEvents:n>2?'none':'auto',transform:'translateX(-50%) perspective(900px) rotateX(14deg) rotateY('+(-Math.sign(d)*(n===1?22:32))+'deg) scale('+(n===0?1:n===1?.76:.57)+')',transformOrigin:'center bottom',transition:reduce?'none':'left .48s cubic-bezier(.2,.8,.2,1), bottom .48s, transform .48s, opacity .35s',zIndex:10-n}} onClick={event=>n===0?onSelect({kind:'design',study,source:event.currentTarget}):seek(i)}>
+      <div aria-hidden="true" style={{position:'absolute',left:'3.5%',right:'3.5%',bottom:'7%',height:'34%',border:'2px solid #ffb06a',borderRadius:'50%',boxShadow:'0 0 6px #fff0bb,0 0 14px #ff5900,0 0 30px #ff5900aa,inset 0 0 12px #ff590077',background:'radial-gradient(ellipse,#ff59001a,transparent 72%)',zIndex:1,pointerEvents:'none'}}/>
+      {projects.design.map((study,i)=>{let d=i-active;if(d>count/2)d-=count;if(d< -count/2)d+=count;const selected=d===0;d-=offset;const n=Math.abs(d);const scale=1-Math.min(n,2)*.19;return <button key={study.id} className="exhibit-trigger" data-cursor="VIEW ARTWORK" tabIndex={n===0?0:-1} aria-hidden={n>2} style={{position:'absolute',left:(50+Math.sign(d)*(Math.min(n,1)*20+Math.max(0,n-1)*14))+'%',bottom:(20+Math.min(n,2)*8)+'%',width:'38%',minWidth:0,margin:0,padding:0,userSelect:'none',opacity:Math.max(0,Math.min(1,1-n*.17))*Math.max(0,Math.min(1,3-n)),pointerEvents:n>2?'none':'auto',transform:'translateX(-50%) perspective(900px) rotateX(14deg) rotateY('+(-Math.sign(d)*(Math.min(n,2)*17))+'deg) scale('+(scale)+')',transformOrigin:'center bottom',transition:reduce||dragging?'none':'left .48s cubic-bezier(.2,.8,.2,1), bottom .48s, transform .48s, opacity .35s',zIndex:100-Math.round(n*20)}} onClick={event=>selected?onSelect({kind:'design',study,source:event.currentTarget}):seek(i)}>
         <div className="exhibit-art" style={{aspectRatio:'16 / 9',borderRadius:'clamp(6px,1.2vw,15px)',overflow:'hidden',border:n===0?'2px solid #ffb28a':'1px solid #a16b4e',boxShadow:n===0?'0 0 5px #fff0d0,0 0 18px #ff4d00cc,0 12px 22px #0009':'0 10px 20px #0009',WebkitBoxReflect:'below 5px linear-gradient(transparent 20%, #ffffff44)'}}><img src={designImage(study.id)} draggable={false} width={1920} height={1080} loading="lazy" decoding="async" alt={study.title} style={{width:'100%',height:'100%',objectFit:'contain'}}/></div>
       </button>})}
-      {[-1,1].map(dir=><button key={dir} className="outline" aria-label={dir<0?'Previous artwork':'Next artwork'} disabled={dir<0?active===0:active===count-1} onClick={()=>seek(active+dir)} style={{position:'absolute',top:'42%',left:dir<0?'2.3%':undefined,right:dir>0?'4.5%':undefined,zIndex:20,padding:'0',width:'clamp(22px,2.6vw,32px)',height:'clamp(22px,2.6vw,32px)',display:'grid',placeItems:'center',fontSize:'22px',lineHeight:1,borderColor:'#ff7024',color:'#ff7024',borderRadius:'5px',background:'#180e0c'}}>{dir<0?'‹':'›'}</button>)}
-      <div style={{position:'absolute',bottom:'6%',left:0,right:'13%',display:'flex',justifyContent:'center',gap:'6px',zIndex:21}}>{projects.design.map((p,i)=><button key={p.id} aria-label={'Show '+p.title} aria-current={active===i} onClick={()=>seek(i)} style={{width:active===i?9:8,height:active===i?9:6,padding:0,border:0,borderRadius:'50%',background:active===i?'#ff782b':'#80594b',boxShadow:active===i?'0 0 10px #ff5900':'none'}}/>)}</div>
+      {[-1,1].map(dir=><button key={dir} className="outline" aria-label={dir<0?'Previous artwork':'Next artwork'} disabled={dir<0?active===0:active===count-1} onClick={()=>seek(active+dir)} style={{position:'absolute',top:'42%',left:dir<0?'2.3%':undefined,right:dir>0?'4.5%':undefined,zIndex:150,padding:'0',width:'clamp(22px,2.6vw,32px)',height:'clamp(22px,2.6vw,32px)',display:'grid',placeItems:'center',fontSize:'22px',lineHeight:1,borderColor:'#ff7024',color:'#ff7024',borderRadius:'5px',background:'#180e0c'}}>{dir<0?'‹':'›'}</button>)}
+      <div style={{position:'absolute',bottom:'6%',left:0,right:0,display:'flex',justifyContent:'center',gap:'6px',zIndex:151}}>{projects.design.map((p,i)=><button key={p.id} aria-label={'Show '+p.title} aria-current={active===i} onClick={()=>seek(i)} style={{width:active===i?9:8,height:active===i?9:6,padding:0,border:0,borderRadius:'50%',background:active===i?'#ff782b':'#80594b',boxShadow:active===i?'0 0 10px #ff5900':'none'}}/>)}</div>
     </div>
     <div aria-live="polite" style={{position:'absolute',width:1,height:1,overflow:'hidden',clipPath:'inset(50%)'}}>{projects.design[active].title} · {active+1} / {count}</div>
   </div>;
