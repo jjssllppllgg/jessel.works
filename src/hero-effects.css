@@ -115,7 +115,7 @@
 .hero-grid-plane,.hero-backdrop .hero-glow,.hero-energy{
   transition:translate .7s cubic-bezier(.2,.65,.26,1);
 }
-.hero[data-effects-idle] :is(.hero-grid,.hero-grid-nodes,.hero-glow,.hero-energy i,.reticle,.spec i),
+.hero[data-effects-idle] :is(.hero-grid,.hero-grid-nodes,.hero-glow,.hero-energy i,.hero-orbits i,.reticle,.spec i),
 .hero[data-effects-idle] :is(.visual-node,.hero-scan-beam)::before,
 .hero[data-effects-idle] .scan-icon::after{
   animation-play-state:paused;

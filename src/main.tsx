@@ -231,6 +231,7 @@ function App(){
       <section ref={hero} id="home" className="hero" aria-labelledby="hero-title">
         <HeroBackdrop/>
         <div className="visual">
+          <div className="hero-orbits" aria-hidden="true"><i/><i/><i/></div>
           <HeroAtmosphere/>
           <HeroParticles reducedMotion={reduce}/>
           <Portrait full={cyber} onToggle={toggle} reduce={reduce}/>
