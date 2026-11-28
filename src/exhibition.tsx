@@ -263,46 +263,42 @@ function CaseStudy({selection,onClose}:{selection:Selection;onClose:()=>void}){
 
 function DesignCarousel({onSelect}:{onSelect:(selection:Selection)=>void}){
   const rail=useRef<HTMLDivElement>(null);
-  const drag=useRef<{x:number;left:number;moved:boolean}|null>(null);
+  const drag=useRef<{x:number;y:number}|null>(null);
   const suppress=useRef(false);
+  const lastWheel=useRef(0);
   const [active,setActive]=useState(0);
   const reduce=useReducedMotion();
-  const seek=(index:number)=>{
-    const el=rail.current, card=el?.children[Math.max(0,Math.min(projects.design.length-1,index))] as HTMLElement|undefined;
-    if(el&&card)el.scrollTo({left:card.offsetLeft-(el.clientWidth-card.clientWidth)/2,behavior:reduce?'instant':'smooth'});
-  };
+  const count=projects.design.length;
+  const seek=(index:number)=>setActive(Math.max(0,Math.min(count-1,index)));
   useEffect(()=>{
     const el=rail.current!;
     const wheel=(event:WheelEvent)=>{
-      if(event.ctrlKey||Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
-      const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?el.clientWidth:1);
-      if((delta<0&&el.scrollLeft<=1)||(delta>0&&el.scrollLeft>=el.scrollWidth-el.clientWidth-2))return;
-      event.preventDefault();el.scrollLeft+=delta;
+      if(event.ctrlKey)return;
+      const delta=Math.abs(event.deltaX)>Math.abs(event.deltaY)?event.deltaX:event.deltaY;
+      if(!delta||(delta<0&&active===0)||(delta>0&&active===count-1))return;
+      event.preventDefault();
+      if(Date.now()-lastWheel.current<420)return;
+      lastWheel.current=Date.now();seek(active+Math.sign(delta));
     };
     el.addEventListener('wheel',wheel,{passive:false});
     return ()=>el.removeEventListener('wheel',wheel);
-  },[]);
+  },[active,count]);
   return <div className="design-cinema" style={{margin:'1.5rem 0',position:'relative'}}>
-    <div aria-hidden="true" style={{position:'absolute',top:'48%',left:'4%',right:'4%',height:'clamp(65px,12vw,150px)',border:'1px solid #ff6b22',borderRadius:'50%',boxShadow:'0 0 24px #ff590055,inset 0 0 24px #ff590033',background:'radial-gradient(ellipse,#ff590022,transparent 70%)',pointerEvents:'none'}}/>
-    <div ref={rail} tabIndex={0} aria-label="Graphic design exhibition. Scroll or drag to browse." style={{display:'flex',gap:'clamp(12px,2vw,28px)',overflowX:'auto',position:'relative',scrollSnapType:'x proximity',padding:'32px max(12%, calc((100% - min(62vw, 720px))/2)) 40px',perspective:'1100px',scrollbarWidth:'none',cursor:'grab',overscrollBehaviorX:'contain',touchAction:'pan-x pan-y'}}
-      onScroll={()=>{const el=rail.current!;const center=el.scrollLeft+el.clientWidth/2;let nearest=0,best=Infinity;Array.from(el.children).forEach((child,i)=>{const c=child as HTMLElement;const d=Math.abs(c.offsetLeft+c.clientWidth/2-center);if(d<best){best=d;nearest=i}});setActive(nearest)}}
+    <div ref={rail} tabIndex={0} aria-label="Graphic design exhibition. Scroll or drag to browse." style={{position:'relative',height:'clamp(180px,29vw,400px)',overflow:'hidden',isolation:'isolate',cursor:'grab',touchAction:'pan-y'}}
       onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(active+(e.key==='ArrowLeft'?-1:1))}}}
-      onPointerDown={e=>{if(e.pointerType!=='mouse'||e.button!==0)return;suppress.current=false;drag.current={x:e.clientX,left:e.currentTarget.scrollLeft,moved:false}}}
-      onPointerMove={e=>{const d=drag.current;if(!d)return;const dx=e.clientX-d.x;if(Math.abs(dx)>6&&!d.moved){d.moved=true;e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.style.scrollSnapType='none';e.currentTarget.style.cursor='grabbing'}if(d.moved){e.preventDefault();e.currentTarget.scrollLeft=d.left-dx}}}
-      onPointerUp={e=>{if(!drag.current)return;suppress.current=drag.current.moved;drag.current=null;e.currentTarget.style.scrollSnapType='x proximity';e.currentTarget.style.cursor='grab';if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)}}
-      onPointerCancel={e=>{drag.current=null;e.currentTarget.style.scrollSnapType='x proximity';e.currentTarget.style.cursor='grab'}}
-      onPointerLeave={()=>{if(!drag.current?.moved)drag.current=null}}
+      onPointerDown={e=>{if(e.button!==0)return;suppress.current=false;drag.current={x:e.clientX,y:e.clientY}}}
+      onPointerMove={e=>{const d=drag.current;if(d&&Math.abs(e.clientX-d.x)>12&&Math.abs(e.clientX-d.x)>Math.abs(e.clientY-d.y)){suppress.current=true;e.currentTarget.setPointerCapture(e.pointerId)}}}
+      onPointerUp={e=>{const d=drag.current;drag.current=null;if(d&&Math.abs(e.clientX-d.x)>35&&Math.abs(e.clientX-d.x)>Math.abs(e.clientY-d.y)){suppress.current=true;seek(active+(e.clientX<d.x?1:-1))}if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)}}
+      onPointerCancel={()=>{drag.current=null;suppress.current=false}}
       onClickCapture={e=>{if(suppress.current){e.preventDefault();e.stopPropagation();suppress.current=false}}}>
-      {projects.design.map((study,i)=><button key={study.id} className="exhibit-trigger" data-cursor="VIEW ARTWORK" style={{flex:'0 0 min(62vw, 720px)',minWidth:0,scrollSnapAlign:'center',userSelect:'none',opacity:i===active?1:.72,transform:reduce?'none':i===active?'translateZ(0) scale(1)':'perspective(1000px) rotateY('+ (i<active?24:-24)+'deg) scale(.88)',transition:reduce?'none':'opacity .35s, transform .45s cubic-bezier(.2,.8,.2,1)',zIndex:i===active?2:1,position:'relative'}} onClick={event=>onSelect({kind:'design',study,source:event.currentTarget})}>
-        <div className="exhibit-art" style={{aspectRatio:'16 / 9',borderRadius:'12px',overflow:'hidden',border:i===active?'1px solid #ff995a':'1px solid #75412b',boxShadow:i===active?'0 0 24px #ff590066,0 18px 40px #0009':'0 12px 30px #0008',transition:reduce?'none':'box-shadow .35s,border-color .35s'}}><img src={designImage(study.id)} draggable={false} width={1920} height={1080} loading="lazy" decoding="async" alt={study.title} style={{width:'100%',height:'100%',objectFit:'contain'}}/></div>
-        <span className="exhibit-caption"><strong>{study.title}</strong><span>{study.type}</span></span>
-      </button>)}
+      <div aria-hidden="true" style={{position:'absolute',left:'6%',right:'6%',bottom:'9%',height:'30%',border:'2px solid #ff7024',borderRadius:'50%',boxShadow:'0 0 12px #ff5900,0 0 34px #ff590088,inset 0 0 20px #ff590055',background:'radial-gradient(ellipse,#ff590022,transparent 72%)',pointerEvents:'none'}}/>
+      {projects.design.map((study,i)=>{let d=i-active;if(d>count/2)d-=count;if(d< -count/2)d+=count;const n=Math.abs(d);return <button key={study.id} className="exhibit-trigger" data-cursor="VIEW ARTWORK" tabIndex={n===0?0:-1} aria-hidden={n>2} style={{position:'absolute',left:(50+d*19)+'%',bottom:(n===0?23: n===1?30:36)+'%',width:'30%',minWidth:0,margin:0,padding:0,userSelect:'none',opacity:n>2?0:n===0?1:n===1?.85:.55,pointerEvents:n>2?'none':'auto',transform:'translateX(-50%) perspective(900px) rotateY('+(-Math.sign(d)*Math.min(n,2)*18)+'deg) scale('+(n===0?1:n===1?.83:.69)+')',transformOrigin:'center bottom',transition:reduce?'none':'left .48s cubic-bezier(.2,.8,.2,1), bottom .48s, transform .48s, opacity .35s',zIndex:10-n}} onClick={event=>n===0?onSelect({kind:'design',study,source:event.currentTarget}):seek(i)}>
+        <div className="exhibit-art" style={{aspectRatio:'16 / 9',borderRadius:'10px',overflow:'hidden',border:n===0?'2px solid #ffb28a':'1px solid #a16b4e',boxShadow:n===0?'0 0 20px #ff5900aa,0 12px 22px #0009':'0 10px 20px #0009',WebkitBoxReflect:'below 5px linear-gradient(transparent 35%, #ffffff22)'}}><img src={designImage(study.id)} draggable={false} width={1920} height={1080} loading="lazy" decoding="async" alt={study.title} style={{width:'100%',height:'100%',objectFit:'contain'}}/></div>
+      </button>})}
+      {[-1,1].map(dir=><button key={dir} className="outline" aria-label={dir<0?'Previous artwork':'Next artwork'} disabled={dir<0?active===0:active===count-1} onClick={()=>seek(active+dir)} style={{position:'absolute',top:'43%',left:dir<0?'1%':undefined,right:dir>0?'1%':undefined,zIndex:20,padding:'6px 12px',borderColor:'#ff7024',color:'#ff7024',borderRadius:'5px',background:'#180e0c'}}>{dir<0?'‹':'›'}</button>)}
+      <div style={{position:'absolute',bottom:'1%',left:0,right:0,display:'flex',justifyContent:'center',gap:'8px',zIndex:21}}>{projects.design.map((p,i)=><button key={p.id} aria-label={'Show '+p.title} aria-current={active===i} onClick={()=>seek(i)} style={{width:active===i?10:8,height:active===i?10:8,padding:0,border:0,borderRadius:'50%',background:active===i?'#ff782b':'#80594b',boxShadow:active===i?'0 0 10px #ff5900':'none'}}/>)}</div>
     </div>
-    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'12px',margin:'12px 0',flexWrap:'wrap'}}>
-      <button className="outline" onClick={()=>seek(active-1)} disabled={active===0}>← Previous</button>
-      <span aria-live="polite">{String(active+1).padStart(2,'0')} / {String(projects.design.length).padStart(2,'0')} · Scroll / Drag / Swipe</span>
-      <button className="outline" onClick={()=>seek(active+1)} disabled={active===projects.design.length-1}>Next →</button>
-    </div>
+    <div aria-live="polite" style={{textAlign:'center',marginTop:'8px'}}><strong>{projects.design[active].title}</strong><p style={{fontSize:'.75rem',opacity:.7,margin:'4px 0'}}>{projects.design[active].type} · {String(active+1).padStart(2,'0')} / {String(count).padStart(2,'0')} · Scroll / Drag / Swipe</p></div>
   </div>;
 }
 
