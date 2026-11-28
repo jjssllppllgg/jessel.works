@@ -269,7 +269,7 @@ function DesignCarousel({onSelect}:{onSelect:(selection:Selection)=>void}){
   const reduce=useReducedMotion();
   const seek=(index:number)=>{
     const el=rail.current, card=el?.children[Math.max(0,Math.min(projects.design.length-1,index))] as HTMLElement|undefined;
-    if(el&&card)el.scrollTo({left:card.offsetLeft-el.offsetLeft-(el.clientWidth-card.clientWidth)/2,behavior:reduce?'instant':'smooth'});
+    if(el&&card)el.scrollTo({left:card.offsetLeft-(el.clientWidth-card.clientWidth)/2,behavior:reduce?'instant':'smooth'});
   };
   useEffect(()=>{
     const el=rail.current!;
@@ -282,8 +282,9 @@ function DesignCarousel({onSelect}:{onSelect:(selection:Selection)=>void}){
     el.addEventListener('wheel',wheel,{passive:false});
     return ()=>el.removeEventListener('wheel',wheel);
   },[]);
-  return <div className="design-cinema" style={{margin:'1.5rem 0'}}>
-    <div ref={rail} tabIndex={0} aria-label="Graphic design exhibition. Scroll or drag to browse." style={{display:'flex',gap:'clamp(12px,2vw,28px)',overflowX:'auto',position:'relative',scrollSnapType:'x proximity',padding:'12px 12% 18px',cursor:'grab',overscrollBehaviorX:'contain',touchAction:'pan-x pan-y'}}
+  return <div className="design-cinema" style={{margin:'1.5rem 0',position:'relative'}}>
+    <div aria-hidden="true" style={{position:'absolute',top:'48%',left:'4%',right:'4%',height:'clamp(65px,12vw,150px)',border:'1px solid #ff6b22',borderRadius:'50%',boxShadow:'0 0 24px #ff590055,inset 0 0 24px #ff590033',background:'radial-gradient(ellipse,#ff590022,transparent 70%)',pointerEvents:'none'}}/>
+    <div ref={rail} tabIndex={0} aria-label="Graphic design exhibition. Scroll or drag to browse." style={{display:'flex',gap:'clamp(12px,2vw,28px)',overflowX:'auto',position:'relative',scrollSnapType:'x proximity',padding:'32px max(12%, calc((100% - min(62vw, 720px))/2)) 40px',perspective:'1100px',scrollbarWidth:'none',cursor:'grab',overscrollBehaviorX:'contain',touchAction:'pan-x pan-y'}}
       onScroll={()=>{const el=rail.current!;const center=el.scrollLeft+el.clientWidth/2;let nearest=0,best=Infinity;Array.from(el.children).forEach((child,i)=>{const c=child as HTMLElement;const d=Math.abs(c.offsetLeft+c.clientWidth/2-center);if(d<best){best=d;nearest=i}});setActive(nearest)}}
       onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(active+(e.key==='ArrowLeft'?-1:1))}}}
       onPointerDown={e=>{if(e.pointerType!=='mouse'||e.button!==0)return;suppress.current=false;drag.current={x:e.clientX,left:e.currentTarget.scrollLeft,moved:false}}}
@@ -292,8 +293,8 @@ function DesignCarousel({onSelect}:{onSelect:(selection:Selection)=>void}){
       onPointerCancel={e=>{drag.current=null;e.currentTarget.style.scrollSnapType='x proximity';e.currentTarget.style.cursor='grab'}}
       onPointerLeave={()=>{if(!drag.current?.moved)drag.current=null}}
       onClickCapture={e=>{if(suppress.current){e.preventDefault();e.stopPropagation();suppress.current=false}}}>
-      {projects.design.map((study,i)=><button key={study.id} className="exhibit-trigger" data-cursor="VIEW ARTWORK" style={{flex:'0 0 88%',minWidth:0,scrollSnapAlign:'center',userSelect:'none',opacity:i===active?1:.65,transition:reduce?'none':'opacity .3s'}} onClick={event=>onSelect({kind:'design',study,source:event.currentTarget})}>
-        <div className="exhibit-art" style={{aspectRatio:'16 / 9'}}><img src={designImage(study.id)} draggable={false} width={1920} height={1080} loading="lazy" decoding="async" alt={study.title} style={{width:'100%',height:'100%',objectFit:'contain'}}/></div>
+      {projects.design.map((study,i)=><button key={study.id} className="exhibit-trigger" data-cursor="VIEW ARTWORK" style={{flex:'0 0 min(62vw, 720px)',minWidth:0,scrollSnapAlign:'center',userSelect:'none',opacity:i===active?1:.72,transform:reduce?'none':i===active?'translateZ(0) scale(1)':'perspective(1000px) rotateY('+ (i<active?24:-24)+'deg) scale(.88)',transition:reduce?'none':'opacity .35s, transform .45s cubic-bezier(.2,.8,.2,1)',zIndex:i===active?2:1,position:'relative'}} onClick={event=>onSelect({kind:'design',study,source:event.currentTarget})}>
+        <div className="exhibit-art" style={{aspectRatio:'16 / 9',borderRadius:'12px',overflow:'hidden',border:i===active?'1px solid #ff995a':'1px solid #75412b',boxShadow:i===active?'0 0 24px #ff590066,0 18px 40px #0009':'0 12px 30px #0008',transition:reduce?'none':'box-shadow .35s,border-color .35s'}}><img src={designImage(study.id)} draggable={false} width={1920} height={1080} loading="lazy" decoding="async" alt={study.title} style={{width:'100%',height:'100%',objectFit:'contain'}}/></div>
         <span className="exhibit-caption"><strong>{study.title}</strong><span>{study.type}</span></span>
       </button>)}
     </div>
