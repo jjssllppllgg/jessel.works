@@ -9,13 +9,6 @@
   .adaptive-ring[data-visible],.cursor-dot[data-visible] { opacity:1; }
   .adaptive-shape,.adaptive-shape>i,.cursor-brackets,.cursor-dot::after { position:absolute;top:0;left:0; }
   .adaptive-shape>i,.cursor-brackets,.cursor-dot::after { translate:-50% -50%; }
-  .neon-ring {
-    width:23px;height:23px;border-radius:50%;border:1px solid #ff914bd4;
-    box-shadow:0 0 11px #ff5a0a75,inset 0 0 6px #ff5a0a35;
-    opacity:0;scale:.7;transition:opacity .18s ease,scale .22s ease;
-  }
-  [data-mode=energy] .neon-ring { opacity:1;scale:1;animation:cursor-breathe 2.7s ease-in-out infinite alternate; }
-  @keyframes cursor-breathe { to{box-shadow:0 0 16px #ff5a0a91,inset 0 0 7px #ff5a0a40} }
   .cursor-dot::after { content:"";width:3px;height:3px;border-radius:50%;background:#ffd69d;box-shadow:0 0 6px #fa591d; }
   .cursor-dot[data-mode=target]::after { width:2px;height:2px;background:#ffd1a1;box-shadow:none; }
   .target-ring,.target-ticks { opacity:0;scale:.76;transition:opacity .2s ease,scale .23s ease; }
