@@ -220,7 +220,7 @@ function App(){
     {intro&&<CinematicEntrance onComplete={closeIntro}/>}
     <div inert={intro||undefined}>
     <header className="header">
-      <a className="brand" href="#home" aria-label="Jessel Plaga, home"><Mark/><span>JESSEL<span className="brand-light">PLAGA</span></span></a>
+      <a className="brand" href="#home" aria-label="Nexus, home"><Mark/><span>NEXUS</span></a>
       <button className="mobile-menu outline" aria-expanded={menu} aria-controls="navigation" onClick={()=>setMenu(!menu)}>{menu?'Close':'Menu'}</button>
       <nav className={menu?'open':''} id="navigation" aria-label="Main navigation">
         {navigation.map(([id,label])=><a key={id} href={`#${id}`} onClick={()=>setMenu(false)} aria-current={id===activeSection?'location':undefined} className={id===activeSection?'current':''}>{label}</a>)}
@@ -235,11 +235,11 @@ function App(){
           <HeroParticles reducedMotion={reduce}/>
           <Portrait full={cyber} onToggle={toggle} reduce={reduce}/>
           <button className="visual-node" aria-label="Open system diagnostics" title="System diagnostics" onClick={()=>{setDiagnostics(true);void tone()}}>◈</button>
-          <div className="spec spec-top"><i/> JESSEL PLAGA INTERFACE<br/><span>HUMAN / CYBERNETIC</span></div>
+          <div className="spec spec-top"><i/> NEXUS INTERFACE<br/><span>HUMAN / CYBERNETIC</span></div>
           <button className="scan outline" onClick={toggle} aria-pressed={cyber} data-cursor="SCAN"><span className="scan-icon">⌖</span>{cyber?'Restore human':'Activate scan'}</button>
         </div>
         <motion.div className="hero-copy" initial={reduce?false:{opacity:0,y:18}} animate={intro?{opacity:0,y:18}:{opacity:1,y:0}} transition={{duration:.55}}>
-          <div className="hero-kicker"><span/> JESSEL PLAGA <b>/</b> BEYOND HUMAN</div>
+          <div className="hero-kicker"><span/> PROJECT NEXUS <b>/</b> BEYOND HUMAN</div>
           <h1 id="hero-title">JESSEL<br/><em>PLAGA</em><span>.</span></h1>
           <p className="roles">Creative Designer. Digital Creator. Developer.</p>
           <h2>Creating beyond<br/>the digital limit.</h2>
@@ -305,7 +305,7 @@ function App(){
         </div>
       </section>
     </main>
-    <footer className="footer"><a className="brand" href="#home"><Mark/><span>JESSEL<span className="brand-light">PLAGA</span></span></a><span>Jessel Plaga / Beyond Human</span><a href="#home">Back to top</a></footer>
+    <footer className="footer"><a className="brand" href="#home"><Mark/><span>NEXUS</span></a><span>Jessel Plaga / Beyond Human</span><a href="#home">Back to top</a></footer>
     </div>
     <dialog ref={modal} className="dialog" aria-labelledby="dialog-title" onClose={close} onClick={event=>{if(event.target===event.currentTarget)close()}}>
       <div className="dialog-inner">
