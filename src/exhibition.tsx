@@ -7,9 +7,14 @@ import './exhibition.css';
 
 const projects = {
   design: [
-    {id:'signal',title:'Signal / Form',type:'Visual identity',description:'A fictional identity for an experimental sound festival. Folded planes and a single recurring ring form an identity that can shift from poster to ticket without losing its silhouette.',palette:['#FF5A0A','#151011','#DDD8CE'],typography:'Barlow Condensed for headlines. IBM Plex Mono for dates and venue information.',concept:'A single circular form threads through the print system. Its cropped edge gives the identity a recognizable mark at small sizes.'},
-    {id:'afterimage',title:'Afterimage',type:'Campaign design',description:'A fictional campaign for an independent movement exhibition. Repeated silhouettes make a stationary poster read like consecutive frames.',palette:['#C52635','#4B1119','#EDDBBB'],typography:'Space Grotesk for titles. IBM Plex Mono for exhibition details.',concept:'Offset layers borrow the misregistration of risograph printing. The gaps between silhouettes carry the rhythm through the campaign.'},
-    {id:'static',title:'Static Index',type:'Editorial design',description:'A fictional architectural journal about overlooked concrete buildings. Technical drawings and a restrained typographic hierarchy leave room for close reading.',palette:['#DCD0BC','#24201E','#A3442B'],typography:'Barlow Condensed for section numbers. Space Grotesk for text and captions.',concept:'A measured column grid lets plans, elevations, and captions share the page. Rust ink marks the details that deserve a second look.'},
+    {id:'snowden-os',title:'Edward Snowden Uses This OS Every Day!',type:'Cybersecurity'},
+    {id:'become-a-hacker',title:'Fastest Way to Become a Hacker in 2025… and Get Hired!',type:'Cybersecurity'},
+    {id:'how-satellites-get-hacked',title:'How Satellites Get Hacked',type:'Cybersecurity'},
+    {id:'how-to-learn-ai',title:'How to Learn AI in 2025 (If I Started Over)',type:'Technology Education'},
+    {id:'drop-the-mask',title:'Drop the Mask',type:'Concept Thumbnail'},
+    {id:'recognizing-relapse',title:'Recognizing Relapse',type:'Recovery'},
+    {id:'when-family-sabotages-recovery',title:'When Family Sabotages Recovery',type:'Recovery'},
+    {id:'your-needs-vs-their-needs',title:'Your Needs vs. Their Needs',type:'Personal Wellbeing'},
   ],
   motion: [
     {id:'frame',title:'Frame / Sequence',type:'Atmosphere study',description:'A fictional night sequence that uses warm reflected light and a slow push to draw attention to a distant figure.',techniques:['Slow push-in','Warm highlight grade','Ambient sound bed']},
@@ -24,8 +29,10 @@ const projects = {
 } as const;
 
 type Kind = keyof typeof projects;
-type Study = typeof projects[Kind][number];
-type Selection = {kind:Kind; study:Study; source:HTMLButtonElement};
+type Study<K extends Kind = Kind> = typeof projects[K][number];
+type Selection = {[K in Kind]: {kind:K; study:Study<K>; source:HTMLButtonElement}}[Kind];
+const designRows = [projects.design.slice(0,3),projects.design.slice(3,6),projects.design.slice(6)];
+const designImage = (id:string,preview=false)=>assetUrl(`design/${id}${preview?'-preview':''}.webp`);
 const demoData = {
   relay:{filters:['All','Online','Attention'], rows:[['North relay','Online','Normal response · 22 ms'],['Harbor relay','Attention','Intermittent signal · 148 ms'],['Uplink 03','Online','Normal response · 31 ms']]},
   atlas:{filters:['All','Interface','Data'], rows:[['Navigation rail','Interface','Keyboard-accessible section navigation'],['Status indicator','Interface','Three display states with text labels'],['Event feed','Data','Chronological view of recent updates']]},
@@ -134,6 +141,9 @@ function CaseStudy({selection,onClose}:{selection:Selection;onClose:()=>void}){
   const [ready,setReady]=useState(false);
   const [comparison,setComparison]=useState(false);
   const {kind,study,source}=selection;
+  const [artIndex,setArtIndex]=useState(()=>selection.kind==='design'?projects.design.indexOf(selection.study):0);
+  const artwork=projects.design[artIndex];
+  const moveArtwork=(direction:number)=>setArtIndex(index=>(index+direction+projects.design.length)%projects.design.length);
 
   function fit(){
     const start=source.querySelector('.exhibit-art')!.getBoundingClientRect();
@@ -193,6 +203,28 @@ function CaseStudy({selection,onClose}:{selection:Selection;onClose:()=>void}){
     }else returnToSource();
   }
 
+  if(kind==='design')return <dialog className="case-dialog case-design" ref={dialog} data-opening={!ready&&!closing.current?'true':undefined} aria-labelledby="case-title"
+    onCancel={event=>{event.preventDefault();dismiss()}} onKeyDown={event=>{
+      if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+      event.preventDefault();
+      moveArtwork(event.key==='ArrowLeft'?-1:1);
+    }}>
+    <div className="case-top"><button className="outline case-close" onClick={dismiss}>Close artwork</button></div>
+    <div className="case-shell">
+      <div className="case-hero exhibit-art" ref={hero}>
+        <img src={designImage(artwork.id)} alt={artwork.title} width={1920} height={1080} decoding="async"/>
+      </div>
+      <div className="case-copy design-controls">
+        <button className="outline" onClick={()=>moveArtwork(-1)}>Previous</button>
+        <div className="design-current" aria-live="polite">
+          <h3 id="case-title">{artwork.title}</h3>
+          <span>{artIndex+1} / {projects.design.length}</span>
+        </div>
+        <button className="outline" onClick={()=>moveArtwork(1)}>Next</button>
+      </div>
+    </div>
+  </dialog>;
+
   return <dialog className={`case-dialog case-${kind}`} ref={dialog} data-opening={!ready&&!closing.current?'true':undefined} aria-labelledby="case-title" onCancel={event=>{event.preventDefault();dismiss()}}>
     <div className="case-top"><button className="outline case-close" onClick={dismiss}>Close case study</button></div>
     <div className="case-shell">
@@ -203,15 +235,6 @@ function CaseStudy({selection,onClose}:{selection:Selection;onClose:()=>void}){
       <div className="case-copy">
         <p className="eyebrow"><span/> {study.type} · Fictional project</p>
         <h3 id="case-title">{study.title}</h3><p>{study.description}</p>
-        {'palette' in study&&<>
-          <h4>Design concept</h4><p>{study.concept}</p>
-          <h4>Color palette</h4><div className="case-swatches">{study.palette.map(color=><span key={color}><i style={{background:color}}/>{color}</span>)}</div>
-          <h4>Typography</h4><p>{study.typography}</p>
-          <div className="case-design-images">
-            <figure><img src={art(study.id)} alt={`${study.title} full artwork`}/><figcaption>Full composition</figcaption></figure>
-            <figure><img src={assetUrl(`exhibit-${study.id}-detail.webp`)} alt={`${study.title} crop and typographic application`}/><figcaption>Detail and typographic application</figcaption></figure>
-          </div>
-        </>}
         {'techniques' in study&&<>
           <h4>Editing techniques</h4><p>Demonstration clips animated from generated stills, with an original synthesized sound bed.</p><ul>{study.techniques.map(item=><li key={item}>{item}</li>)}</ul>
           <button className="outline" aria-expanded={comparison} aria-controls="case-comparison" onClick={()=>setComparison(value=>!value)}>{comparison?'Hide grade comparison':'Compare source and grade'}</button>
@@ -240,9 +263,11 @@ export function Exhibition({onInteract}:{onInteract:()=>void}){
     media.add('(prefers-reduced-motion: no-preference)',()=>{
       const context=gsap.context(()=>{
         const entrances=[{xPercent:-24,rotation:-10},{yPercent:28,rotation:12},{xPercent:20,yPercent:-20,rotation:8}];
-        gsap.utils.toArray<HTMLElement>('.float-art').forEach((item,index)=>{
+        gsap.utils.toArray<HTMLElement>('.float-art').forEach(item=>{
+          const row=item.closest('.floating-exhibition')!;
+          const index=Array.from(row.children).indexOf(item);
           gsap.fromTo(item,{...entrances[index],clipPath:'inset(10% 22% 12% 12%)',opacity:.3},{xPercent:0,yPercent:0,rotation:0,clipPath:'inset(0%)',opacity:1,scrollTrigger:{trigger:item,start:'top 97%',end:`top ${67-index*7}%`,scrub:true}});
-          gsap.to(item,{yPercent:-16-index*4,rotation:index===1?5:-4,scrollTrigger:{trigger:'.exhibit-design',start:'bottom 54%',end:'bottom top',scrub:true}});
+          gsap.to(item,{yPercent:-16-index*4,rotation:index===1?5:-4,scrollTrigger:{trigger:row,start:'bottom 54%',end:'bottom top',scrub:true}});
         });
         gsap.utils.toArray<HTMLElement>('.assembly-piece').forEach((item,index)=>{
           gsap.fromTo(item,{y:100,z:-260,rotationX:28,rotationY:index%2===0?-22:21,opacity:.28},{y:0,z:0,rotationX:0,rotationY:0,opacity:1,scrollTrigger:{trigger:item,start:'top 95%',end:'top 51%',scrub:true}});
@@ -265,13 +290,14 @@ export function Exhibition({onInteract}:{onInteract:()=>void}){
   return <div ref={root} className="exhibition">
     <section className="exhibit exhibit-design" id="design" aria-labelledby="design-title">
       <div className="content">
-        <header className="exhibit-heading"><p className="eyebrow"><span/> Graphic Design</p><h3 id="design-title">Form in freefall.</h3><p>Identity, campaign, and editorial studies.</p></header>
-        <div className="floating-exhibition">
-          {projects.design.map(study=><button key={study.id} className={`float-art float-${study.id} exhibit-trigger`} data-cursor="VIEW ARTWORK" onClick={event=>open({kind:'design',study,source:event.currentTarget})}>
-            <div className="exhibit-art poster-art"><Art study={study} kind="design"/></div>
+        <header className="exhibit-heading"><p className="eyebrow"><span/> Graphic Design</p><h3 id="design-title">Form in freefall.</h3><p>Thumbnail designs for technology, recovery, and wellbeing topics.</p></header>
+        {designRows.map(row=><div className="floating-exhibition" key={row[0].id}>
+          {row.map(study=><button key={study.id} className="float-art exhibit-trigger" data-cursor="VIEW ARTWORK" onClick={event=>open({kind:'design',study,source:event.currentTarget})}>
+            <div className="exhibit-art poster-art"><img src={designImage(study.id,true)} width={960} height={540} loading="lazy" decoding="async" alt=""/></div>
             <span className="exhibit-caption"><strong>{study.title}</strong><span>{study.type}</span></span>
           </button>)}
-        </div>
+        </div>)}
+        <a className="outline" href="https://drive.google.com/drive/folders/1VQRkpxxVM2YBWpfnsrd2By-QmUPUACpR" target="_blank" rel="noopener noreferrer">View full collection</a>
       </div>
     </section>
     <TransitionBridge kind="film"/>
