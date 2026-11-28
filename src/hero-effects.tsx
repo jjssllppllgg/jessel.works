@@ -58,6 +58,7 @@ export function HeroBackdrop(){
     <div className="hero-grid-plane"><div className="hero-grid"/><div className="hero-grid-nodes"/></div>
     <div className="hero-glow"/>
     <div className="hero-energy"><i/><i/></div>
+    <div className="hero-word"><span>NEXUS</span></div>
   </div>;
 }
 
