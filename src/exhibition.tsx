@@ -31,7 +31,6 @@ const projects = {
 type Kind = keyof typeof projects;
 type Study<K extends Kind = Kind> = typeof projects[K][number];
 type Selection = {[K in Kind]: {kind:K; study:Study<K>; source:HTMLButtonElement}}[Kind];
-const designRows = [projects.design.slice(0,3),projects.design.slice(3,6),projects.design.slice(6)];
 const designImage = (id:string,preview=false)=>assetUrl(`design/${id}${preview?'-preview':''}.webp`);
 const demoData = {
   relay:{filters:['All','Online','Attention'], rows:[['North relay','Online','Normal response · 22 ms'],['Harbor relay','Attention','Intermittent signal · 148 ms'],['Uplink 03','Online','Normal response · 31 ms']]},
@@ -262,6 +261,50 @@ function CaseStudy({selection,onClose}:{selection:Selection;onClose:()=>void}){
   </dialog>;
 }
 
+function DesignCarousel({onSelect}:{onSelect:(selection:Selection)=>void}){
+  const rail=useRef<HTMLDivElement>(null);
+  const drag=useRef<{x:number;left:number;moved:boolean}|null>(null);
+  const suppress=useRef(false);
+  const [active,setActive]=useState(0);
+  const reduce=useReducedMotion();
+  const seek=(index:number)=>{
+    const el=rail.current, card=el?.children[Math.max(0,Math.min(projects.design.length-1,index))] as HTMLElement|undefined;
+    if(el&&card)el.scrollTo({left:card.offsetLeft-el.offsetLeft-(el.clientWidth-card.clientWidth)/2,behavior:reduce?'instant':'smooth'});
+  };
+  useEffect(()=>{
+    const el=rail.current!;
+    const wheel=(event:WheelEvent)=>{
+      if(event.ctrlKey||Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
+      const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?el.clientWidth:1);
+      if((delta<0&&el.scrollLeft<=1)||(delta>0&&el.scrollLeft>=el.scrollWidth-el.clientWidth-2))return;
+      event.preventDefault();el.scrollLeft+=delta;
+    };
+    el.addEventListener('wheel',wheel,{passive:false});
+    return ()=>el.removeEventListener('wheel',wheel);
+  },[]);
+  return <div className="design-cinema" style={{margin:'1.5rem 0'}}>
+    <div ref={rail} tabIndex={0} aria-label="Graphic design exhibition. Scroll or drag to browse." style={{display:'flex',gap:'clamp(12px,2vw,28px)',overflowX:'auto',position:'relative',scrollSnapType:'x proximity',padding:'12px 12% 18px',cursor:'grab',overscrollBehaviorX:'contain',touchAction:'pan-x pan-y'}}
+      onScroll={()=>{const el=rail.current!;const center=el.scrollLeft+el.clientWidth/2;let nearest=0,best=Infinity;Array.from(el.children).forEach((child,i)=>{const c=child as HTMLElement;const d=Math.abs(c.offsetLeft+c.clientWidth/2-center);if(d<best){best=d;nearest=i}});setActive(nearest)}}
+      onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(active+(e.key==='ArrowLeft'?-1:1))}}}
+      onPointerDown={e=>{if(e.pointerType!=='mouse'||e.button!==0)return;suppress.current=false;drag.current={x:e.clientX,left:e.currentTarget.scrollLeft,moved:false}}}
+      onPointerMove={e=>{const d=drag.current;if(!d)return;const dx=e.clientX-d.x;if(Math.abs(dx)>6&&!d.moved){d.moved=true;e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.style.scrollSnapType='none';e.currentTarget.style.cursor='grabbing'}if(d.moved){e.preventDefault();e.currentTarget.scrollLeft=d.left-dx}}}
+      onPointerUp={e=>{if(!drag.current)return;suppress.current=drag.current.moved;drag.current=null;e.currentTarget.style.scrollSnapType='x proximity';e.currentTarget.style.cursor='grab';if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)}}
+      onPointerCancel={e=>{drag.current=null;e.currentTarget.style.scrollSnapType='x proximity';e.currentTarget.style.cursor='grab'}}
+      onPointerLeave={()=>{if(!drag.current?.moved)drag.current=null}}
+      onClickCapture={e=>{if(suppress.current){e.preventDefault();e.stopPropagation();suppress.current=false}}}>
+      {projects.design.map((study,i)=><button key={study.id} className="exhibit-trigger" data-cursor="VIEW ARTWORK" style={{flex:'0 0 88%',minWidth:0,scrollSnapAlign:'center',userSelect:'none',opacity:i===active?1:.65,transition:reduce?'none':'opacity .3s'}} onClick={event=>onSelect({kind:'design',study,source:event.currentTarget})}>
+        <div className="exhibit-art" style={{aspectRatio:'16 / 9'}}><img src={designImage(study.id)} draggable={false} width={1920} height={1080} loading="lazy" decoding="async" alt={study.title} style={{width:'100%',height:'100%',objectFit:'contain'}}/></div>
+        <span className="exhibit-caption"><strong>{study.title}</strong><span>{study.type}</span></span>
+      </button>)}
+    </div>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'12px',margin:'12px 0',flexWrap:'wrap'}}>
+      <button className="outline" onClick={()=>seek(active-1)} disabled={active===0}>← Previous</button>
+      <span aria-live="polite">{String(active+1).padStart(2,'0')} / {String(projects.design.length).padStart(2,'0')} · Scroll / Drag / Swipe</span>
+      <button className="outline" onClick={()=>seek(active+1)} disabled={active===projects.design.length-1}>Next →</button>
+    </div>
+  </div>;
+}
+
 export function Exhibition({onInteract}:{onInteract:()=>void}){
   const root=useRef<HTMLDivElement>(null);
   const [selection,setSelection]=useState<Selection|null>(null);
@@ -299,12 +342,7 @@ export function Exhibition({onInteract}:{onInteract:()=>void}){
     <section className="exhibit exhibit-design" id="design" aria-labelledby="design-title">
       <div className="content">
         <header className="exhibit-heading"><p className="eyebrow"><span/> Graphic Design</p><h3 id="design-title">Form in freefall.</h3><p>Thumbnail designs for technology, recovery, and wellbeing topics.</p></header>
-        {designRows.map(row=><div className="floating-exhibition" key={row[0].id}>
-          {row.map(study=><button key={study.id} className="float-art exhibit-trigger" data-cursor="VIEW ARTWORK" onClick={event=>open({kind:'design',study,source:event.currentTarget})}>
-            <div className="exhibit-art poster-art"><img src={designImage(study.id,true)} width={960} height={540} loading="lazy" decoding="async" alt=""/></div>
-            <span className="exhibit-caption"><strong>{study.title}</strong><span>{study.type}</span></span>
-          </button>)}
-        </div>)}
+        <DesignCarousel onSelect={open}/>
         <a className="outline" href="https://drive.google.com/drive/folders/1VQRkpxxVM2YBWpfnsrd2By-QmUPUACpR" target="_blank" rel="noopener noreferrer">View full collection</a>
       </div>
     </section>
