@@ -28,6 +28,7 @@
 .film-track{width:max-content;position:relative;display:flex;align-items:stretch;gap:clamp(1rem,3vw,3rem);padding:1.25rem 7% .85rem;background:repeating-linear-gradient(90deg,#9e514a61 0 12px,transparent 12px 27px) top left/auto 4px no-repeat,repeating-linear-gradient(90deg,#9e514a61 0 12px,transparent 12px 27px) bottom left/auto 4px no-repeat,#0e090b}
 .film-cell{width:min(64vw,1050px);scroll-snap-align:center}
 .film-art{aspect-ratio:2.15;max-height:48svh;border:1px solid #9b534f}
+.film-art>img,.film-art>video,.case-motion .case-hero>img{object-fit:contain}
 .film-art video{position:absolute;inset:0;opacity:0;pointer-events:none}
 .film-cell:hover .film-art video[src]{opacity:1}
 .film-preview-label{position:absolute;bottom:.65rem;left:.65rem;background:#12090de8;border:1px solid #a24749;padding:.35rem .55rem;font:.68rem var(--mono);color:#ffdbd6}
@@ -157,7 +158,7 @@ html.case-open{overflow:hidden;scrollbar-gutter:stable}
 .case-dialog[data-opening=true]{overflow:hidden}
 .bridge-origin,.bridge-target{position:absolute;inset:0}
 .bridge-origin{background:url('/assets/design/how-satellites-get-hacked-preview.webp') center 38%/cover;opacity:.28}
-.bridge-browser .bridge-origin{background:url('/assets/exhibit-cutpoint.webp') center/cover}
+.bridge-browser .bridge-origin{background:url('/assets/video/nightmare-on-real-estate.webp') center/cover}
 .bridge-interface .bridge-origin{background:linear-gradient(#bd8a74 0 2px,#33272a 2px 23%,#9d6f6230 24%,#19171b 25%)}
 .bridge-target{display:grid;align-content:space-around;padding:7%;background:#140d10c7}
 @media(prefers-reduced-motion:reduce){.film-progress{display:none}}

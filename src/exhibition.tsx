@@ -17,9 +17,12 @@ const projects = {
     {id:'your-needs-vs-their-needs',title:'Your Needs vs. Their Needs',type:'Personal Wellbeing',description:"A wellbeing thumbnail exploring personal needs and boundaries."},
   ],
   motion: [
-    {id:'frame',title:'Frame / Sequence',type:'Atmosphere study',description:'A fictional night sequence that uses warm reflected light and a slow push to draw attention to a distant figure.',techniques:['Slow push-in','Warm highlight grade','Ambient sound bed']},
-    {id:'redshift',title:'Red Shift',type:'Title sequence',description:'A fictional title cue built around a silhouette, a lateral move, and a shift from neutral shadows to deep red.',techniques:['Lateral reframing','Contrast shaping','Rhythmic sound accent']},
-    {id:'cutpoint',title:'Cut Point',type:'Editing study',description:'A fictional desert sequence that alternates between a wide establishing frame and a closer view of a lone monolith.',techniques:['Match framing','Hard cut','Warm–cool separation']},
+    {id:'college-scam',title:'College Scam',type:'Short-form edit',description:'A direct-to-camera edit about college and career expectations, with key phrases highlighted in on-screen captions.'},
+    {id:'hustle-v2',title:'Hustle V2',type:'Short-form edit',description:'A talking-head edit about income goals, using punchy captions to emphasize the speaker’s points.'},
+    {id:'n3-v3',title:'N3 V3',type:'Short-form edit',description:'A filmmaker’s anecdote told through a direct-to-camera edit, animated captions, and a phone-call graphic.'},
+    {id:'nightmare-on-real-estate',title:'Nightmare on Real Estate (Full Motion Graphic)',type:'Motion graphics',description:'An animated real estate explainer that combines housing illustrations, typography, and on-screen figures.'},
+    {id:'tax-code-pages',title:'Tax Code Pages',type:'Short-form explainer',description:'A tax explainer for business owners with numbered callouts and animated text.'},
+    {id:'beni-running-robot',title:'Beni Running Robot',type:'Product video',description:'A running robot demo that cuts between close-ups, tracking shots, and overhead views to show its camera features.'},
   ],
   development: [
     {id:'relay',title:'Relay Console',type:'Monitoring system',description:'A fictional operations console for monitoring distributed stations. Operators can filter the feed to isolate stations that need attention.',features:['Status filters','Expandable station details','Responsive interface']},
@@ -39,7 +42,8 @@ const demoData = {
 } as const;
 
 const art=(id:string)=>assetUrl(`exhibit-${id}.webp`);
-const clip=(id:string)=>assetUrl(`exhibit-${id}.mp4`);
+const filmPoster=(id:string)=>assetUrl(`video/${id}.webp`);
+const clip=(id:string)=>assetUrl(`video/${id}.mp4`);
 
 function BrowserMock({id}:{id:keyof typeof demoData}){
   const study=projects.development.find(item=>item.id===id)!;
@@ -70,7 +74,7 @@ function FilmPreview({id,title}:{id:string;title:string}){
     else player.pause();
   },[playing,loaded]);
   return <div className="exhibit-art film-art" onPointerEnter={event=>{if(event.pointerType==='mouse'&&!reduce){setLoaded(true);setPlaying(true)}}} onPointerLeave={()=>setPlaying(false)}>
-    <img src={art(id)} alt="" loading="lazy" decoding="async"/>
+    <img src={filmPoster(id)} alt="" loading="lazy" decoding="async"/>
     <video ref={video} src={loaded?clip(id):undefined} muted playsInline loop preload="none" aria-hidden="true" tabIndex={-1}/>
     <span className="film-preview-label" aria-hidden="true">{playing?'Playing muted':'Preview'} <b>·</b> {title}</span>
   </div>;
@@ -138,7 +142,6 @@ function CaseStudy({selection,onClose}:{selection:Selection;onClose:()=>void}){
   const transition=useRef<gsap.core.Timeline|null>(null);
   const closing=useRef(false);
   const [ready,setReady]=useState(false);
-  const [comparison,setComparison]=useState(false);
   const {kind,study,source}=selection;
   const [artIndex,setArtIndex]=useState(()=>selection.kind==='design'?projects.design.indexOf(selection.study):0);
   const artwork=projects.design[artIndex];
@@ -180,7 +183,6 @@ function CaseStudy({selection,onClose}:{selection:Selection;onClose:()=>void}){
     closing.current=true;
     video.current?.pause();
     setReady(false);
-    setComparison(false);
     transition.current?.kill();
     if(reduce){onClose();return}
     const pane=dialog.current!, frame=hero.current!;
@@ -236,20 +238,12 @@ function CaseStudy({selection,onClose}:{selection:Selection;onClose:()=>void}){
     <div className="case-top"><button className="outline case-close" onClick={dismiss}>Close case study</button></div>
     <div className="case-shell">
       <div className="case-hero exhibit-art" ref={hero}>
-        <Art study={study} kind={kind}/>
-        {kind==='motion'&&ready&&<video ref={video} controls playsInline preload="metadata" poster={art(study.id)} src={clip(study.id)} aria-label={`${study.title} film`}/>}
+        {kind==='motion'?<img src={filmPoster(study.id)} alt="" decoding="async"/>:<Art study={study} kind={kind}/>}
+        {kind==='motion'&&ready&&<video ref={video} controls playsInline preload="metadata" poster={filmPoster(study.id)} src={clip(study.id)} aria-label={`${study.title} film`}/>}
       </div>
       <div className="case-copy">
-        <p className="eyebrow"><span/> {study.type} · Fictional project</p>
+        <p className="eyebrow"><span/> {study.type}{kind==='development'&&' · Fictional project'}</p>
         <h3 id="case-title">{study.title}</h3><p>{study.description}</p>
-        {'techniques' in study&&<>
-          <h4>Editing techniques</h4><p>Demonstration clips animated from generated stills, with an original synthesized sound bed.</p><ul>{study.techniques.map(item=><li key={item}>{item}</li>)}</ul>
-          <button className="outline" aria-expanded={comparison} aria-controls="case-comparison" onClick={()=>setComparison(value=>!value)}>{comparison?'Hide grade comparison':'Compare source and grade'}</button>
-          <div id="case-comparison" className="case-comparison" hidden={!comparison}>
-            {comparison&&<><figure><img src={art(study.id)} alt="Source plate before the demonstration grade"/><figcaption>Source plate</figcaption></figure>
-            <figure><img src={assetUrl(`exhibit-${study.id}-grade.webp`)} alt="Still from the color-graded demonstration"/><figcaption>Graded frame</figcaption></figure></>}
-          </div>
-        </>}
         {'features' in study&&<>
           <h4>Technologies</h4><p>React · TypeScript · CSS</p>
           <h4>System features</h4><ul>{study.features.map(item=><li key={item}>{item}</li>)}</ul>
