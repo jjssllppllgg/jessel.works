@@ -14,8 +14,7 @@ export function useHeroEffects(hero:RefObject<HTMLElement|null>, reducedMotion:b
         scrollTrigger:{trigger:root,start:'top top',end:'bottom top',scrub:true},
       });
       depth.to('.hero-grid-plane',{scale:1.21,rotation:-5,yPercent:10,opacity:.28},0)
-        .to('.hero-energy',{scale:1.23,rotation:6,yPercent:15,opacity:.12},0)
-        .to('.hero-word',{yPercent:-34,scale:1.11,rotation:-3,opacity:.14},0);
+        .to('.hero-energy',{scale:1.23,rotation:6,yPercent:15,opacity:.12},0);
     },root);
 
     const pointer=matchMedia('(any-pointer: fine)');
@@ -59,7 +58,6 @@ export function HeroBackdrop(){
     <div className="hero-grid-plane"><div className="hero-grid"/><div className="hero-grid-nodes"/></div>
     <div className="hero-glow"/>
     <div className="hero-energy"><i/><i/></div>
-    <div className="hero-word"><span>NEXUS</span></div>
   </div>;
 }
 

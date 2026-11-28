@@ -231,6 +231,7 @@ function App(){
       <section ref={hero} id="home" className="hero" aria-labelledby="hero-title">
         <HeroBackdrop/>
         <div className="visual">
+          <div className="hero-word" aria-hidden="true"><span>NEXUS</span></div>
           <HeroAtmosphere/>
           <HeroParticles reducedMotion={reduce}/>
           <Portrait full={cyber} onToggle={toggle} reduce={reduce}/>

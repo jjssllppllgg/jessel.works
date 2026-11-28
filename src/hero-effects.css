@@ -59,11 +59,6 @@
   from{transform:translate3d(-8%,4%,0) rotate(-14deg) scaleY(.72)}
   to{transform:translate3d(8%,-13%,0) rotate(8deg) scaleY(1.22)}
 }
-.hero-word{
-  translate:calc(var(--hero-x,0px) * -.65) calc(var(--hero-y,0px) * -.35);
-}
-.hero-word span{display:block;animation:word-drift 23s ease-in-out infinite alternate}
-@keyframes word-drift{from{transform:translateX(-.9%)}to{transform:translateX(1.45%)}}
 .hero-scan-beam{
   position:absolute;
   z-index:1;
@@ -117,10 +112,10 @@
   0%,100%{transform:scale(.86);opacity:.2}
   50%{transform:scale(1);opacity:.85}
 }
-.hero-grid-plane,.hero-backdrop .hero-glow,.hero-energy,.hero-word{
+.hero-grid-plane,.hero-backdrop .hero-glow,.hero-energy{
   transition:translate .7s cubic-bezier(.2,.65,.26,1);
 }
-.hero[data-effects-idle] :is(.hero-grid,.hero-grid-nodes,.hero-glow,.hero-energy i,.hero-word span,.reticle,.spec i),
+.hero[data-effects-idle] :is(.hero-grid,.hero-grid-nodes,.hero-glow,.hero-energy i,.reticle,.spec i),
 .hero[data-effects-idle] :is(.visual-node,.hero-scan-beam)::before,
 .hero[data-effects-idle] .scan-icon::after{
   animation-play-state:paused;
