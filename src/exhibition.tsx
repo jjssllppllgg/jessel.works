@@ -17,12 +17,12 @@ const projects = {
     {id:'your-needs-vs-their-needs',title:'Your Needs vs. Their Needs',type:'Personal Wellbeing',description:"A wellbeing thumbnail exploring personal needs and boundaries."},
   ],
   motion: [
-    {id:'college-scam',title:'College Scam',type:'Short-form edit',description:'A direct-to-camera edit about college and career expectations, with key phrases highlighted in on-screen captions.'},
-    {id:'hustle-v2',title:'Hustle V2',type:'Short-form edit',description:'A talking-head edit about income goals, using punchy captions to emphasize the speaker’s points.'},
-    {id:'n3-v3',title:'N3 V3',type:'Short-form edit',description:'A filmmaker’s anecdote told through a direct-to-camera edit, animated captions, and a phone-call graphic.'},
-    {id:'nightmare-on-real-estate',title:'Nightmare on Real Estate (Full Motion Graphic)',type:'Motion graphics',description:'An animated real estate explainer that combines housing illustrations, typography, and on-screen figures.'},
-    {id:'tax-code-pages',title:'Tax Code Pages',type:'Short-form explainer',description:'A tax explainer for business owners with numbered callouts and animated text.'},
-    {id:'beni-running-robot',title:'Beni Running Robot',type:'Product video',description:'A running robot demo that cuts between close-ups, tracking shots, and overhead views to show its camera features.'},
+    {id:'college-scam',title:'College Scam',orientation:'portrait',type:'Short-form edit',description:'A direct-to-camera edit about college and career expectations, with key phrases highlighted in on-screen captions.'},
+    {id:'hustle-v2',title:'Hustle V2',orientation:'portrait',type:'Short-form edit',description:'A talking-head edit about income goals, using punchy captions to emphasize the speaker’s points.'},
+    {id:'n3-v3',title:'N3 V3',orientation:'portrait',type:'Short-form edit',description:'A filmmaker’s anecdote told through a direct-to-camera edit, animated captions, and a phone-call graphic.'},
+    {id:'nightmare-on-real-estate',title:'Nightmare on Real Estate (Full Motion Graphic)',orientation:'landscape',type:'Motion graphics',description:'An animated real estate explainer that combines housing illustrations, typography, and on-screen figures.'},
+    {id:'tax-code-pages',title:'Tax Code Pages',orientation:'portrait',type:'Short-form explainer',description:'A tax explainer for business owners with numbered callouts and animated text.'},
+    {id:'beni-running-robot',title:'Beni Running Robot',orientation:'portrait',type:'Product video',description:'A running robot demo that cuts between close-ups, tracking shots, and overhead views to show its camera features.'},
   ],
   development: [
     {id:'relay',title:'Relay Console',type:'Monitoring system',description:'A fictional operations console for monitoring distributed stations. Operators can filter the feed to isolate stations that need attention.',features:['Status filters','Expandable station details','Responsive interface']},
@@ -121,7 +121,7 @@ function Filmstrip({onSelect}:{onSelect:(selection:Selection)=>void}){
       <header className="content exhibit-heading"><p className="eyebrow"><span/> Video Editing</p><h3 id="motion-title">The cutting room.</h3><p>Scroll through the reel or select a frame below.</p></header>
       <div className="film-viewport" ref={viewport}>
         <div className="film-track" ref={track}>
-          {projects.motion.map((study,index)=><button className="film-cell exhibit-trigger" key={study.id} data-cursor="VIEW FILM" onFocus={event=>{const rect=event.currentTarget.getBoundingClientRect();if(rect.left<0||rect.right>window.innerWidth)seek(index)}} onClick={event=>onSelect({kind:'motion',study,source:event.currentTarget})}>
+          {projects.motion.map((study,index)=><button className={`film-cell exhibit-trigger film-${study.orientation}`} key={study.id} data-cursor="VIEW FILM" onFocus={event=>{const rect=event.currentTarget.getBoundingClientRect();if(rect.left<0||rect.right>window.innerWidth)seek(index)}} onClick={event=>onSelect({kind:'motion',study,source:event.currentTarget})}>
             <FilmPreview id={study.id} title={study.title}/><span className="exhibit-caption"><strong>{study.title}</strong><span>{study.type}</span></span>
           </button>)}
         </div>
@@ -234,7 +234,7 @@ function CaseStudy({selection,onClose}:{selection:Selection;onClose:()=>void}){
     </div>
   </dialog>;
 
-  return <dialog className={`case-dialog case-${kind}`} ref={dialog} data-opening={!ready&&!closing.current?'true':undefined} aria-labelledby="case-title" onCancel={event=>{event.preventDefault();dismiss()}}>
+  return <dialog className={`case-dialog case-${kind}${kind==='motion'?` film-${study.orientation}`:''}`} ref={dialog} data-opening={!ready&&!closing.current?'true':undefined} aria-labelledby="case-title" onCancel={event=>{event.preventDefault();dismiss()}}>
     <div className="case-top"><button className="outline case-close" onClick={dismiss}>Close case study</button></div>
     <div className="case-shell">
       <div className="case-hero exhibit-art" ref={hero}>

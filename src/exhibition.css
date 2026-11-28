@@ -25,9 +25,11 @@
 .film-stage{padding:clamp(2rem,4.5vh,4rem) 0 1.5rem;background:radial-gradient(ellipse at 74% 70%,#47121b,#15090c 68%);width:100%}
 .exhibit-motion .exhibit-heading h3{font-size:clamp(3.6rem,7vw,7.3rem)}
 .film-viewport{overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;margin:1.35rem 0 .85rem}
-.film-track{width:max-content;position:relative;display:flex;align-items:stretch;gap:clamp(1rem,3vw,3rem);padding:1.25rem 7% .85rem;background:repeating-linear-gradient(90deg,#9e514a61 0 12px,transparent 12px 27px) top left/auto 4px no-repeat,repeating-linear-gradient(90deg,#9e514a61 0 12px,transparent 12px 27px) bottom left/auto 4px no-repeat,#0e090b}
-.film-cell{width:min(64vw,1050px);scroll-snap-align:center}
-.film-art{aspect-ratio:2.15;max-height:48svh;border:1px solid #9b534f}
+.film-track{width:max-content;position:relative;display:flex;align-items:flex-start;gap:clamp(1rem,3vw,3rem);padding:1.25rem 7% .85rem;background:repeating-linear-gradient(90deg,#9e514a61 0 12px,transparent 12px 27px) top left/auto 4px no-repeat,repeating-linear-gradient(90deg,#9e514a61 0 12px,transparent 12px 27px) bottom left/auto 4px no-repeat,#0e090b}
+.film-portrait{--film-ratio:.5625}
+.film-landscape{--film-ratio:1.777778}
+.film-cell{--film-height:min(44svh,390px,47vw);flex:none;width:calc(var(--film-height)*var(--film-ratio));scroll-snap-align:center}
+.film-art{aspect-ratio:var(--film-ratio);border:1px solid #9b534f}
 .film-art>img,.film-art>video,.case-motion .case-hero>img{object-fit:contain}
 .film-art video{position:absolute;inset:0;opacity:0;pointer-events:none}
 .film-cell:hover .film-art video[src]{opacity:1}
@@ -101,6 +103,7 @@ html.case-open{overflow:hidden;scrollbar-gutter:stable}
   .design-current{grid-column:1/-1;grid-row:1}
   .design-controls button:last-child{justify-self:end}
 }
+.case-motion .case-hero{width:min(100%,calc(72svh*var(--film-ratio)));aspect-ratio:var(--film-ratio);max-height:none}
 .case-development .case-hero{border:0}
 .case-hero>video{position:absolute;inset:0;object-fit:contain;background:#120d10}
 .case-copy{position:relative;opacity:var(--case-copy);padding:.5rem 0 0;color:#e6cdc2}
@@ -127,7 +130,6 @@ html.case-open{overflow:hidden;scrollbar-gutter:stable}
 .demo-rows details p{margin:.65rem 0 0 1rem;color:#e5cabe}
 
 @media(max-width:860px){
-  .film-cell{width:78vw}
   .film-track{padding-inline:7vw}
   .film-progress{display:none}
 }
