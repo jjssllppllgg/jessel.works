@@ -7,14 +7,14 @@ import './exhibition.css';
 
 const projects = {
   design: [
-    {id:'snowden-os',title:'Edward Snowden Uses This OS Every Day!',type:'Cybersecurity'},
-    {id:'become-a-hacker',title:'Fastest Way to Become a Hacker in 2025… and Get Hired!',type:'Cybersecurity'},
-    {id:'how-satellites-get-hacked',title:'How Satellites Get Hacked',type:'Cybersecurity'},
-    {id:'how-to-learn-ai',title:'How to Learn AI in 2025 (If I Started Over)',type:'Technology Education'},
-    {id:'drop-the-mask',title:'Drop the Mask',type:'Concept Thumbnail'},
-    {id:'recognizing-relapse',title:'Recognizing Relapse',type:'Recovery'},
-    {id:'when-family-sabotages-recovery',title:'When Family Sabotages Recovery',type:'Recovery'},
-    {id:'your-needs-vs-their-needs',title:'Your Needs vs. Their Needs',type:'Personal Wellbeing'},
+    {id:'snowden-os',title:'Edward Snowden Uses This OS Every Day!',type:'Cybersecurity',description:"A technology thumbnail introducing the operating system associated with Edward Snowden."},
+    {id:'become-a-hacker',title:'Fastest Way to Become a Hacker in 2025… and Get Hired!',type:'Cybersecurity',description:"A career-focused cybersecurity thumbnail presenting a path into ethical hacking."},
+    {id:'how-satellites-get-hacked',title:'How Satellites Get Hacked',type:'Cybersecurity',description:"A cybersecurity thumbnail introducing the topic of satellite security."},
+    {id:'how-to-learn-ai',title:'How to Learn AI in 2025 (If I Started Over)',type:'Technology Education',description:"An educational thumbnail about getting started with artificial intelligence."},
+    {id:'drop-the-mask',title:'Drop the Mask',type:'Concept Thumbnail',description:"A concept thumbnail built around the theme of revealing an authentic identity."},
+    {id:'recognizing-relapse',title:'Recognizing Relapse',type:'Recovery',description:"A recovery-focused thumbnail introducing the topic of recognizing relapse."},
+    {id:'when-family-sabotages-recovery',title:'When Family Sabotages Recovery',type:'Recovery',description:"A recovery-focused thumbnail exploring difficult family dynamics."},
+    {id:'your-needs-vs-their-needs',title:'Your Needs vs. Their Needs',type:'Personal Wellbeing',description:"A wellbeing thumbnail exploring personal needs and boundaries."},
   ],
   motion: [
     {id:'frame',title:'Frame / Sequence',type:'Atmosphere study',description:'A fictional night sequence that uses warm reflected light and a slow push to draw attention to a distant figure.',techniques:['Slow push-in','Warm highlight grade','Ambient sound bed']},
@@ -209,15 +209,23 @@ function CaseStudy({selection,onClose}:{selection:Selection;onClose:()=>void}){
       event.preventDefault();
       moveArtwork(event.key==='ArrowLeft'?-1:1);
     }}>
-    <div className="case-top"><button className="outline case-close" onClick={dismiss}>Close artwork</button></div>
+    <div className="case-top"><button className="outline case-close" onClick={dismiss}>Close case study</button></div>
     <div className="case-shell">
       <div className="case-hero exhibit-art" ref={hero}>
         <img src={designImage(artwork.id)} alt={artwork.title} width={1920} height={1080} decoding="async"/>
       </div>
+      <div className="case-copy" style={{maxWidth:'min(100%, 1100px)',margin:'1.25rem auto 2rem'}}>
+        <p className="eyebrow"><span/> Graphic Design · {artwork.type}</p>
+        <h3 id="case-title">{artwork.title}</h3>
+        <p>{artwork.description}</p>
+        <h4>Design concept</h4>
+        <p>Digital thumbnail artwork focused on communicating the subject at a glance.</p>
+        <figure style={{marginTop:'1.5rem',maxWidth:'540px'}}><img src={designImage(artwork.id,true)} alt={`${artwork.title} thumbnail preview`} loading="lazy" style={{height:'auto',objectFit:'contain'}}/><figcaption>Thumbnail preview</figcaption></figure>
+      </div>
       <div className="case-copy design-controls">
         <button className="outline" onClick={()=>moveArtwork(-1)}>Previous</button>
         <div className="design-current" aria-live="polite">
-          <h3 id="case-title">{artwork.title}</h3>
+          <strong>{artwork.title}</strong>
           <span>{artIndex+1} / {projects.design.length}</span>
         </div>
         <button className="outline" onClick={()=>moveArtwork(1)}>Next</button>
