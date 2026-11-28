@@ -46,7 +46,8 @@ export function AdaptiveCursor(){
       if(!media.matches||!ctx)return;
       width=window.innerWidth;
       height=window.innerHeight;
-      pixelRatio=Math.min(window.devicePixelRatio||1,1.25);
+      const cores=navigator.hardwareConcurrency||8;
+      pixelRatio=Math.min(window.devicePixelRatio||1,cores<6?1:1.25);
       canvas.width=Math.round(width*pixelRatio);
       canvas.height=Math.round(height*pixelRatio);
       ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);

@@ -59,7 +59,7 @@ export function HeroParticles({reducedMotion}:{reducedMotion:boolean}){
       if(!mask||!loaded||!width||!height)return;
       ctx.setTransform(dpr,0,0,dpr,0,0);
       ctx.clearRect(0,0,width,height);
-      const count=reducedMotion?12:width<580?20:30;
+      const count=reducedMotion?8:width<580?12:20;
 
       for(let index=0;index<count;index++){
         const particle=particles[index];
@@ -128,7 +128,7 @@ export function HeroParticles({reducedMotion}:{reducedMotion:boolean}){
       if(!stage.width||!stage.height)return;
       width=stage.width;
       height=stage.height;
-      dpr=Math.min(window.devicePixelRatio||1,1.5);
+      dpr=Math.min(window.devicePixelRatio||1,(navigator.hardwareConcurrency||8)<6?1:1.25);
       canvas.width=Math.round(width*dpr);
       canvas.height=Math.round(height*dpr);
       mask=projectPortraitMask(stage,portrait.getBoundingClientRect());

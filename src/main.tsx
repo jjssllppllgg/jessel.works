@@ -46,7 +46,7 @@ function Portrait({full,onToggle,reduce}:{full:boolean,onToggle:()=>void,reduce:
       if(!raf)raf=requestAnimationFrame(draw);
     }
     function resize(){
-      const density=Math.min(window.devicePixelRatio||1,1.5);
+      const density=Math.min(window.devicePixelRatio||1,(navigator.hardwareConcurrency||8)<6?1:1.25);
       layer.width=Math.round(host.clientWidth*density);
       layer.height=Math.round(host.clientHeight*density);
       wake();
